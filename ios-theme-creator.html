@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>iOS Theme Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & VARS ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111;
+  --surface2: #181818;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f0;
+  --muted: #555;
+  --muted2: #777;
+  --accent: #e8ff6e;
+  --accent2: #b8d000;
+  --radius: 18px;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'Syne Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+
+  /* LIVE THEME VARS (controlled by sliders) */
+  --t-bg: #050810;
+  --t-icon-bg: #111827;
+  --t-icon-tint: #1e3a5f;
+  --t-accent: #60a5fa;
+  --t-text: #e2e8f0;
+  --t-dock: rgba(30,40,60,0.7);
+  --t-wallpaper-a: #050810;
+  --t-wallpaper-b: #0f172a;
+  --t-wallpaper-c: #1e3a5f;
+}
+
+html, body { height:100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LAYOUT ── */
+.app {
+  display: grid;
+  grid-template-rows: 56px 1fr;
+  grid-template-columns: 260px 1fr 300px;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 20px;
+}
+
+.logo {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.logo span { color: var(--text); }
+
+.header-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.htab {
+  padding: 5px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--muted2);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.2s;
+}
+
+.htab.active {
+  background: var(--accent);
+  color: #000;
+}
+
+.header-right {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn {
+  padding: 7px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted2);
+  border: 1px solid var(--border2);
+}
+
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+}
+
+.btn-primary:hover { background: var(--accent2); }
+
+/* ── LEFT PANEL ── */
+.left-panel {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.panel-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* PRESET CARDS */
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.preset-card {
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.preset-card:hover { transform: translateY(-2px); }
+.preset-card.selected { border-color: var(--accent); }
+
+.preset-thumb {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.preset-label {
+  background: rgba(0,0,0,0.5);
+  padding: 5px 8px;
+  font-size: 10px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+}
+
+/* preset backgrounds */
+.p-dark    { background: linear-gradient(135deg,#050810,#0f172a,#1e3a5f); }
+.p-amoled  { background: linear-gradient(135deg,#000,#000,#111); }
+.p-aurora  { background: linear-gradient(135deg,#0d1a0d,#1a3320,#0d2a1a,#1a4020); }
+.p-rose    { background: linear-gradient(135deg,#1a0a0a,#2a0d15,#3a1020); }
+.p-gold    { background: linear-gradient(135deg,#1a1000,#2a1e00,#3a2a00); }
+.p-violet  { background: linear-gradient(135deg,#0d0a1a,#1a1030,#200d3a); }
+.p-arctic  { background: linear-gradient(135deg,#0a0d1a,#0d1a2a,#0a1520); }
+.p-sunset  { background: linear-gradient(135deg,#1a0500,#2a0d08,#200a10); }
+
+/* COLOR CONTROLS */
+.color-group {
+  margin-bottom: 16px;
+}
+
+.cg-label {
+  font-size: 11px;
+  color: var(--muted2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.color-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.color-label {
+  font-size: 11px;
+  color: var(--muted2);
+  flex: 1;
+}
+
+input[type="color"] {
+  width: 32px; height: 24px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  padding: 1px;
+}
+
+/* SLIDERS */
+.slider-group {
+  margin-bottom: 12px;
+}
+
+.slider-label {
+  font-size: 11px;
+  color: var(--muted2);
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.slider-label span { color: var(--text); }
+
+input[type="range"] {
+  width: 100%;
+  height: 4px;
+  -webkit-appearance: none;
+  background: var(--surface2);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ── CENTER (PREVIEW) ── */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 16px;
+  background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(232,255,110,0.03) 0%, transparent 70%), var(--bg);
+  overflow: hidden;
+  position: relative;
+}
+
+.preview-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  z-index: 2;
+}
+
+.ptab {
+  padding: 5px 16px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--muted2);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.2s;
+}
+
+.ptab.active { background: var(--surface2); color: var(--text); }
+
+/* PHONE FRAME */
+.phone-frame {
+  position: relative;
+  width: 240px;
+  aspect-ratio: 9/19.5;
+  border-radius: 36px;
+  border: 8px solid #1a1a1a;
+  box-shadow:
+    0 0 0 1px #2a2a2a,
+    0 40px 80px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 60px rgba(232,255,110,0.04);
+  overflow: hidden;
+  transition: all 0.4s ease;
+  flex-shrink: 0;
+}
+
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: background 0.4s ease;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 8px; left: 50%; transform: translateX(-50%);
+  width: 72px; height: 22px;
+  background: #0a0a0a;
+  border-radius: 20px;
+  z-index: 20;
+}
+
+.phone-status {
+  position: absolute;
+  top: 12px; left: 0; right: 0;
+  padding: 0 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  font-family: var(--font-mono);
+  z-index: 10;
+  opacity: 0.7;
+}
+
+/* ── LOCK SCREEN PREVIEW ── */
+.ls-screen { display: none; }
+.ls-screen.visible { display: block; }
+
+.ls-time-block {
+  position: absolute;
+  top: 22%;
+  width: 100%;
+  text-align: center;
+}
+
+.ls-time-big {
+  font-family: var(--font-head);
+  font-size: 52px;
+  font-weight: 300;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.ls-date {
+  font-size: 10px;
+  font-weight: 300;
+  margin-top: 3px;
+  opacity: 0.5;
+  transition: color 0.3s;
+}
+
+.ls-widgets-row {
+  position: absolute;
+  top: 54%;
+  left: 0; right: 0;
+  padding: 0 12px;
+  display: flex;
+  gap: 6px;
+}
+
+.ls-wid {
+  flex: 1;
+  border-radius: 11px;
+  padding: 7px 6px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.ls-wid .wv { font-size: 14px; font-weight: 300; line-height: 1; }
+.ls-wid .wl { font-size: 7px; opacity: 0.4; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.ls-bottom {
+  position: absolute;
+  bottom: 6%;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.ls-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+/* ── HOME SCREEN PREVIEW ── */
+.hs-screen { display: none; }
+.hs-screen.visible { display: block; }
+
+.hs-icons-grid {
+  position: absolute;
+  top: 12%;
+  left: 0; right: 0;
+  padding: 0 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.app-ic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ic-box {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.ic-box::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%);
+}
+
+.ic-name { font-size: 7px; opacity: 0.5; text-align: center; transition: color 0.3s; }
+
+.hs-dock {
+  position: absolute;
+  bottom: 6%;
+  left: 8px; right: 8px;
+  border-radius: 18px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.dock-ic {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.dock-ic::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, transparent 100%);
+}
+
+/* ── WIDGET PREVIEW ── */
+.wg-screen { display: none; }
+.wg-screen.visible { display: block; }
+
+.wg-grid {
+  position: absolute;
+  top: 10%;
+  left: 0; right: 0;
+  padding: 0 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.wg-card {
+  border-radius: 14px;
+  padding: 10px;
+  transition: all 0.3s;
+}
+
+.wg-card.wide { grid-column: span 2; }
+
+.wg-title { font-size: 7px; opacity: 0.35; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.wg-val { font-size: 22px; font-weight: 300; line-height: 1; transition: color 0.3s; }
+.wg-sub { font-size: 8px; opacity: 0.4; margin-top: 2px; }
+
+.mini-bars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 24px;
+  margin-top: 6px;
+}
+
+.mini-bar {
+  flex: 1;
+  border-radius: 2px;
+  transition: all 0.3s;
+  opacity: 0.7;
+}
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* EXPORT SECTION */
+.export-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.export-card h4 {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.export-card p {
+  font-size: 11px;
+  color: var(--muted2);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.btn-export {
+  width: 100%;
+  padding: 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+
+.btn-export:hover { background: var(--accent); color: #000; border-color: transparent; }
+
+/* THEME SUMMARY */
+.theme-summary {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.ts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.ts-row:last-child { border-bottom: none; }
+.ts-key { color: var(--muted2); }
+.ts-val { color: var(--text); font-family: var(--font-mono); font-size: 10px; }
+
+.swatch {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* SAVED THEMES */
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.saved-item:hover { border-color: var(--border2); }
+
+.saved-swatch {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.saved-name { font-size: 12px; font-weight: 500; }
+.saved-date { font-size: 10px; color: var(--muted); }
+
+/* CODE PANEL */
+.code-block {
+  background: #050505;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #8a8a8a;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.code-block .kw { color: #c8a0e8; }
+.code-block .str { color: #a8d8a8; }
+.code-block .val { color: #f0c06e; }
+.code-block .cmt { color: #444; }
+
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  padding: 3px 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--muted2);
+  cursor: pointer;
+}
+
+.copy-btn:hover { color: var(--accent); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--accent);
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 100;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 56px auto 1fr;
+    height: auto;
+    overflow: auto;
+  }
+  .left-panel, .right-panel {
+    display: none;
+  }
+  .center-panel { min-height: 80vh; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">theme<span>craft</span></div>
+    <div class="header-tabs">
+      <button class="htab active" onclick="switchView('design')">Design</button>
+      <button class="htab" onclick="switchView('code')">Export Code</button>
+      <button class="htab" onclick="switchView('saved')">Saved</button>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-ghost" onclick="randomize()">⚡ Randomize</button>
+      <button class="btn btn-primary" onclick="saveTheme()">Save Theme</button>
+    </div>
+  </header>
+
+  <!-- LEFT: CONTROLS -->
+  <div class="left-panel" id="leftPanel">
+
+    <!-- PRESETS -->
+    <div class="panel-title">Presets</div>
+    <div class="preset-grid">
+      <div class="preset-card selected" onclick="applyPreset('dark',this)">
+        <div class="preset-thumb p-dark">🌌</div>
+        <div class="preset-label">Midnight</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('amoled',this)">
+        <div class="preset-thumb p-amoled">◼</div>
+        <div class="preset-label">AMOLED</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('aurora',this)">
+        <div class="preset-thumb p-aurora">🌿</div>
+        <div class="preset-label">Aurora</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('rose',this)">
+        <div class="preset-thumb p-rose">🌹</div>
+        <div class="preset-label">Rose</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('gold',this)">
+        <div class="preset-thumb p-gold">✨</div>
+        <div class="preset-label">Gold</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('violet',this)">
+        <div class="preset-thumb p-violet">🔮</div>
+        <div class="preset-label">Violet</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('arctic',this)">
+        <div class="preset-thumb p-arctic">❄️</div>
+        <div class="preset-label">Arctic</div>
+      </div>
+      <div class="preset-card" onclick="applyPreset('sunset',this)">
+        <div class="preset-thumb p-sunset">🔥</div>
+        <div class="preset-label">Ember</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- COLOR CONTROLS -->
+    <div class="panel-title">Colors</div>
+
+    <div class="color-group">
+      <div class="color-row">
+        <div class="color-dot" style="background:#60a5fa"></div>
+        <div class="color-label">Accent</div>
+        <input type="color" id="c-accent" value="#60a5fa" oninput="updateColor('accent',this.value)"/>
+      </div>
+      <div class="color-row">
+        <div class="color-dot" style="background:#111827"></div>
+        <div class="color-label">Icon BG</div>
+        <input type="color" id="c-icon-bg" value="#111827" oninput="updateColor('icon-bg',this.value)"/>
+      </div>
+      <div class="color-row">
+        <div class="color-dot" style="background:#e2e8f0"></div>
+        <div class="color-label">Text</div>
+        <input type="color" id="c-text" value="#e2e8f0" oninput="updateColor('text',this.value)"/>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SLIDERS -->
+    <div class="panel-title">Style</div>
+
+    <div class="slider-group">
+      <div class="slider-label">Icon Roundness <span id="v-round">70%</span></div>
+      <input type="range" id="s-round" min="10" max="50" value="35" oninput="updateRoundness(this.value)"/>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">Blur Intensity <span id="v-blur">12px</span></div>
+      <input type="range" id="s-blur" min="0" max="30" value="12" oninput="updateBlur(this.value)"/>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">Icon Opacity <span id="v-opacity">100%</span></div>
+      <input type="range" id="s-opacity" min="30" max="100" value="100" oninput="updateOpacity(this.value)"/>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">Wallpaper Glow <span id="v-glow">30%</span></div>
+      <input type="range" id="s-glow" min="0" max="100" value="30" oninput="updateGlow(this.value)"/>
+    </div>
+
+  </div>
+
+  <!-- CENTER: PREVIEW -->
+  <div class="center-panel">
+
+    <div class="preview-tabs">
+      <button class="ptab active" onclick="switchPreview('lock',this)">Lock</button>
+      <button class="ptab" onclick="switchPreview('home',this)">Home</button>
+      <button class="ptab" onclick="switchPreview('widgets',this)">Widgets</button>
+    </div>
+
+    <div class="phone-frame" id="phoneFrame">
+      <div class="phone-screen" id="phoneScreen">
+        <div class="phone-notch"></div>
+        <div class="phone-status">
+          <span id="clockText">9:41</span>
+          <span>●●●●</span>
+        </div>
+
+        <!-- LOCK SCREEN -->
+        <div class="ls-screen visible" id="lsScreen">
+          <div class="ls-time-block">
+            <div class="ls-time-big" id="lsTime">9:41</div>
+            <div class="ls-date" id="lsDate">Monday, March 22</div>
+          </div>
+          <div class="ls-widgets-row">
+            <div class="ls-wid" id="lsW1">
+              <div class="wv">64°</div>
+              <div class="wl">Weather</div>
+            </div>
+            <div class="ls-wid" id="lsW2">
+              <div class="wv">87%</div>
+              <div class="wl">Battery</div>
+            </div>
+            <div class="ls-wid" id="lsW3">
+              <div class="wv">8</div>
+              <div class="wl">Alerts</div>
+            </div>
+          </div>
+          <div class="ls-bottom">
+            <div class="ls-btn" id="lsBtn1">🔦</div>
+            <div class="ls-btn" id="lsBtn2">📷</div>
+          </div>
+        </div>
+
+        <!-- HOME SCREEN -->
+        <div class="hs-screen" id="hsScreen">
+          <div class="hs-icons-grid" id="hsIcons">
+            <div class="app-ic"><div class="ic-box" id="ic1">📸</div><span class="ic-name">Camera</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic2">✉️</div><span class="ic-name">Mail</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic3">🌐</div><span class="ic-name">Safari</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic4">🗺️</div><span class="ic-name">Maps</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic5">🎵</div><span class="ic-name">Music</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic6">⚙️</div><span class="ic-name">Settings</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic7">📅</div><span class="ic-name">Calendar</span></div>
+            <div class="app-ic"><div class="ic-box" id="ic8">🔔</div><span class="ic-name">Notifs</span></div>
+          </div>
+          <div class="hs-dock" id="hsDock">
+            <div class="dock-ic" id="dk1">📱</div>
+            <div class="dock-ic" id="dk2">📨</div>
+            <div class="dock-ic" id="dk3">🌐</div>
+            <div class="dock-ic" id="dk4">🎵</div>
+          </div>
+        </div>
+
+        <!-- WIDGETS -->
+        <div class="wg-screen" id="wgScreen">
+          <div class="wg-grid">
+            <div class="wg-card wide" id="wg1">
+              <div class="wg-title">Weather</div>
+              <div class="wg-val" id="wgAccent1">64°F</div>
+              <div class="wg-sub">New York · Partly Cloudy</div>
+            </div>
+            <div class="wg-card" id="wg2">
+              <div class="wg-title">Battery</div>
+              <div class="wg-val" id="wgAccent2">87%</div>
+              <div class="wg-sub">Charging</div>
+            </div>
+            <div class="wg-card" id="wg3">
+              <div class="wg-title">Steps</div>
+              <div class="wg-val" id="wgAccent3">6.2k</div>
+              <div class="mini-bars" id="miniBars">
+                <div class="mini-bar" style="height:40%"></div>
+                <div class="mini-bar" style="height:60%"></div>
+                <div class="mini-bar" style="height:80%"></div>
+                <div class="mini-bar" style="height:50%"></div>
+                <div class="mini-bar" style="height:90%"></div>
+                <div class="mini-bar" style="height:70%"></div>
+                <div class="mini-bar" style="height:100%"></div>
+              </div>
+            </div>
+            <div class="wg-card wide" id="wg4">
+              <div class="wg-title">Now Playing</div>
+              <div class="wg-val" style="font-size:13px; margin-bottom:3px" id="wgAccent4">Midnight City</div>
+              <div class="wg-sub">M83 · Hurry Up, We're Dreaming</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /phone-screen -->
+    </div><!-- /phone-frame -->
+
+    <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);">Live preview · adjust controls on the left</div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel" id="rightPanel">
+
+    <!-- DESIGN VIEW -->
+    <div id="viewDesign">
+      <div class="panel-title">Theme Summary</div>
+      <div class="theme-summary">
+        <div class="ts-row">
+          <span class="ts-key">Accent</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <div class="swatch" id="swAccent" style="background:#60a5fa"></div>
+            <span class="ts-val" id="tvAccent">#60a5fa</span>
+          </div>
+        </div>
+        <div class="ts-row">
+          <span class="ts-key">Icon BG</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <div class="swatch" id="swIconBg" style="background:#111827"></div>
+            <span class="ts-val" id="tvIconBg">#111827</span>
+          </div>
+        </div>
+        <div class="ts-row">
+          <span class="ts-key">Text</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <div class="swatch" id="swText" style="background:#e2e8f0"></div>
+            <span class="ts-val" id="tvText">#e2e8f0</span>
+          </div>
+        </div>
+        <div class="ts-row">
+          <span class="ts-key">Roundness</span>
+          <span class="ts-val" id="tvRound">35px</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-key">Blur</span>
+          <span class="ts-val" id="tvBlur">12px</span>
+        </div>
+        <div class="ts-row">
+          <span class="ts-key">Opacity</span>
+          <span class="ts-val" id="tvOpacity">100%</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="panel-title">Apply To iPhone</div>
+
+      <div class="export-card">
+        <h4>🔒 Lock Screen</h4>
+        <p>Save wallpaper image · Add widgets via Widgetsmith</p>
+        <button class="btn-export" onclick="exportWallpaper()">Download Wallpaper PNG</button>
+      </div>
+
+      <div class="export-card">
+        <h4>🏠 App Icons</h4>
+        <p>Export icon images · Apply with iOS Shortcuts app</p>
+        <button class="btn-export" onclick="exportIconGuide()">Export Icon Sheet</button>
+      </div>
+
+      <div class="export-card">
+        <h4>📦 Widget Config</h4>
+        <p>Copy color codes to paste into Widgetsmith settings</p>
+        <button class="btn-export" onclick="copyWidgetConfig()">Copy Config</button>
+      </div>
+    </div>
+
+    <!-- CODE VIEW -->
+    <div id="viewCode" style="display:none">
+      <div class="panel-title">CSS Variables</div>
+      <div class="code-block" id="cssCode">
+        <button class="copy-btn" onclick="copyCode('cssCode')">Copy</button>
+        <span class="cmt">/* iOS Theme: Midnight */</span><br>
+        <span class="kw">:root</span> {<br>
+        &nbsp;&nbsp;<span class="val">--theme-bg</span>: <span class="str" id="cc-bg">#050810</span>;<br>
+        &nbsp;&nbsp;<span class="val">--theme-accent</span>: <span class="str" id="cc-accent">#60a5fa</span>;<br>
+        &nbsp;&nbsp;<span class="val">--theme-icon-bg</span>: <span class="str" id="cc-icon">#111827</span>;<br>
+        &nbsp;&nbsp;<span class="val">--theme-text</span>: <span class="str" id="cc-text">#e2e8f0</span>;<br>
+        &nbsp;&nbsp;<span class="val">--theme-radius</span>: <span class="str" id="cc-radius">35px</span>;<br>
+        &nbsp;&nbsp;<span class="val">--theme-blur</span>: <span class="str" id="cc-blur">12px</span>;<br>
+        }
+      </div>
+
+      <div class="panel-title">Widgetsmith Config</div>
+      <div class="code-block" id="widgetCode">
+        <button class="copy-btn" onclick="copyCode('widgetCode')">Copy</button>
+        Background: <span class="str" id="wc-bg">#050810</span><br>
+        Text Color: <span class="str" id="wc-text">#e2e8f0</span><br>
+        Tint Color: <span class="str" id="wc-accent">#60a5fa</span><br>
+        Font: Thin / Light<br>
+        Corner Radius: <span class="str" id="wc-radius">35</span><br>
+        Border: 1px <span class="str" id="wc-border">#1e3a5f</span>
+      </div>
+
+      <div class="panel-title">Shortcuts Script (iOS)</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="showToast('Tip: copy and paste into iOS Shortcuts')">ℹ</button>
+        <span class="cmt">// Add to iOS Shortcuts → Automation</span><br>
+        <span class="kw">Open App</span>: [Target App]<br>
+        <span class="kw">Set Wallpaper</span>: theme_wall.png<br>
+        <span class="kw">Icon BG</span>: <span class="str" id="sc-icon">#111827</span><br>
+        <span class="cmt">// Set icon image per app</span>
+      </div>
+    </div>
+
+    <!-- SAVED VIEW -->
+    <div id="viewSaved" style="display:none">
+      <div class="panel-title">Saved Themes</div>
+      <div class="saved-list" id="savedList">
+        <div style="font-size:11px;color:var(--muted);padding:12px 0;">No saved themes yet. Hit "Save Theme" to store your current design.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Theme saved!</div>
+
+<script>
+// ── STATE ──
+const state = {
+  accent: '#60a5fa',
+  iconBg: '#111827',
+  text: '#e2e8f0',
+  roundness: 35,
+  blur: 12,
+  opacity: 100,
+  glow: 30,
+  wallA: '#050810',
+  wallB: '#0f172a',
+  wallC: '#1e3a5f',
+  presetName: 'Midnight',
+  savedThemes: JSON.parse(localStorage.getItem('iosThemes') || '[]')
+};
+
+const PRESETS = {
+  dark:   { accent:'#60a5fa', iconBg:'#111827', text:'#e2e8f0', wallA:'#050810', wallB:'#0f172a', wallC:'#1e3a5f', name:'Midnight' },
+  amoled: { accent:'#ffffff', iconBg:'#111111', text:'#ffffff', wallA:'#000000', wallB:'#000000', wallC:'#111111', name:'AMOLED' },
+  aurora: { accent:'#4ade80', iconBg:'#052510', text:'#d1fae5', wallA:'#0d1a0d', wallB:'#1a3320', wallC:'#0d3520', name:'Aurora' },
+  rose:   { accent:'#fb7185', iconBg:'#2a0d15', text:'#fce7f3', wallA:'#1a0a0a', wallB:'#2a0d15', wallC:'#3a1020', name:'Rose' },
+  gold:   { accent:'#fbbf24', iconBg:'#1c1600', text:'#fef3c7', wallA:'#1a1000', wallB:'#2a1e00', wallC:'#3a2a00', name:'Gold' },
+  violet: { accent:'#a78bfa', iconBg:'#1a0d30', text:'#ede9fe', wallA:'#0d0a1a', wallB:'#1a1030', wallC:'#200d3a', name:'Violet' },
+  arctic: { accent:'#7dd3fc', iconBg:'#0a1520', text:'#e0f2fe', wallA:'#0a0d1a', wallB:'#0d1a2a', wallC:'#0a1520', name:'Arctic' },
+  sunset: { accent:'#fb923c', iconBg:'#1a0800', text:'#ffedd5', wallA:'#1a0500', wallB:'#2a0d08', wallC:'#200a10', name:'Ember' },
+};
+
+// Live clock
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const timeStr = `${h}:${m}`;
+  const dateStr = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+  document.getElementById('clockText').textContent = timeStr;
+  document.getElementById('lsTime').textContent = timeStr;
+  document.getElementById('lsDate').textContent = dateStr;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── RENDER ──
+function render() {
+  const { accent, iconBg, text, roundness, blur, opacity, glow, wallA, wallB, wallC } = state;
+  const pxR = roundness + 'px';
+  const pxB = blur + 'px';
+  const op = opacity / 100;
+
+  // Wallpaper
+  const screen = document.getElementById('phoneScreen');
+  screen.style.background = `radial-gradient(ellipse 70% 60% at 70% 20%, ${wallC}${Math.round(glow*2.55).toString(16).padStart(2,'0')} 0%, transparent 65%), linear-gradient(160deg, ${wallA}, ${wallB})`;
+
+  // Lock screen widgets
+  const lsWidStyle = `background:${iconBg}; border:1px solid ${accent}22;`;
+  ['lsW1','lsW2','lsW3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.cssText = lsWidStyle;
+    el.style.color = text;
+    el.querySelectorAll('.wv').forEach(v => v.style.color = accent);
+  });
+
+  // LS buttons
+  ['lsBtn1','lsBtn2'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.background = `${iconBg}cc`;
+    el.style.border = `1px solid ${accent}33`;
+    el.style.backdropFilter = `blur(${pxB})`;
+  });
+
+  // LS time
+  document.getElementById('lsTime').style.color = text;
+  document.getElementById('lsDate').style.color = text;
+
+  // App icons
+  for (let i = 1; i <= 8; i++) {
+    const ic = document.getElementById('ic'+i);
+    ic.style.background = iconBg;
+    ic.style.borderRadius = pxR;
+    ic.style.opacity = op;
+    ic.style.border = `1px solid ${accent}22`;
+  }
+  document.querySelectorAll('.ic-name').forEach(n => n.style.color = text);
+
+  // Dock
+  const dock = document.getElementById('hsDock');
+  dock.style.background = `${iconBg}bb`;
+  dock.style.backdropFilter = `blur(${pxB})`;
+  dock.style.border = `1px solid ${accent}22`;
+
+  for (let i = 1; i <= 4; i++) {
+    const dk = document.getElementById('dk'+i);
+    dk.style.background = iconBg;
+    dk.style.borderRadius = Math.round(roundness * 0.8) + 'px';
+    dk.style.opacity = op;
+  }
+
+  // Widgets
+  ['wg1','wg2','wg3','wg4'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.background = iconBg;
+    el.style.border = `1px solid ${accent}22`;
+    el.style.color = text;
+  });
+  ['wgAccent1','wgAccent2','wgAccent3','wgAccent4'].forEach(id => {
+    document.getElementById(id).style.color = accent;
+  });
+  document.querySelectorAll('.mini-bar').forEach(b => b.style.background = accent);
+
+  // Summary panel
+  document.getElementById('swAccent').style.background = accent;
+  document.getElementById('swIconBg').style.background = iconBg;
+  document.getElementById('swText').style.background = text;
+  document.getElementById('tvAccent').textContent = accent;
+  document.getElementById('tvIconBg').textContent = iconBg;
+  document.getElementById('tvText').textContent = text;
+  document.getElementById('tvRound').textContent = pxR;
+  document.getElementById('tvBlur').textContent = pxB;
+  document.getElementById('tvOpacity').textContent = opacity + '%';
+
+  // Code panel updates
+  document.getElementById('cc-accent').textContent = accent;
+  document.getElementById('cc-icon').textContent = iconBg;
+  document.getElementById('cc-text').textContent = text;
+  document.getElementById('cc-radius').textContent = pxR;
+  document.getElementById('cc-blur').textContent = pxB;
+  document.getElementById('wc-bg').textContent = wallA;
+  document.getElementById('wc-text').textContent = text;
+  document.getElementById('wc-accent').textContent = accent;
+  document.getElementById('wc-radius').textContent = roundness;
+  document.getElementById('wc-border').textContent = iconBg;
+  document.getElementById('sc-icon').textContent = iconBg;
+}
+
+// ── PRESETS ──
+function applyPreset(name, el) {
+  const p = PRESETS[name];
+  if (!p) return;
+  Object.assign(state, { accent: p.accent, iconBg: p.iconBg, text: p.text, wallA: p.wallA, wallB: p.wallB, wallC: p.wallC, presetName: p.name });
+  document.getElementById('c-accent').value = p.accent;
+  document.getElementById('c-icon-bg').value = p.iconBg;
+  document.getElementById('c-text').value = p.text;
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  render();
+}
+
+// ── COLOR ──
+function updateColor(key, val) {
+  if (key === 'accent') state.accent = val;
+  else if (key === 'icon-bg') state.iconBg = val;
+  else if (key === 'text') state.text = val;
+  render();
+}
+
+// ── SLIDERS ──
+function updateRoundness(v) {
+  state.roundness = +v;
+  document.getElementById('v-round').textContent = Math.round(v/50*100)+'%';
+  render();
+}
+
+function updateBlur(v) {
+  state.blur = +v;
+  document.getElementById('v-blur').textContent = v+'px';
+  render();
+}
+
+function updateOpacity(v) {
+  state.opacity = +v;
+  document.getElementById('v-opacity').textContent = v+'%';
+  render();
+}
+
+function updateGlow(v) {
+  state.glow = +v;
+  document.getElementById('v-glow').textContent = v+'%';
+  render();
+}
+
+// ── VIEWS ──
+function switchView(view) {
+  document.querySelectorAll('.htab').forEach((t,i) => t.classList.toggle('active', ['design','code','saved'][i]===view));
+  document.getElementById('viewDesign').style.display = view==='design' ? 'block' : 'none';
+  document.getElementById('viewCode').style.display = view==='code' ? 'block' : 'none';
+  document.getElementById('viewSaved').style.display = view==='saved' ? 'block' : 'none';
+}
+
+function switchPreview(view, btn) {
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('lsScreen').style.display = view==='lock' ? 'block' : 'none';
+  document.getElementById('hsScreen').style.display = view==='home' ? 'block' : 'none';
+  document.getElementById('wgScreen').style.display = view==='widgets' ? 'block' : 'none';
+  document.querySelectorAll('.ls-screen,.hs-screen,.wg-screen').forEach(s => s.classList.remove('visible'));
+  document.getElementById(view==='lock'?'lsScreen':view==='home'?'hsScreen':'wgScreen').classList.add('visible');
+}
+
+// ── SAVE ──
+function saveTheme() {
+  const theme = {
+    id: Date.now(),
+    name: state.presetName + ' Custom',
+    date: new Date().toLocaleDateString(),
+    accent: state.accent,
+    iconBg: state.iconBg,
+    text: state.text,
+    wallA: state.wallA,
+    roundness: state.roundness,
+    blur: state.blur,
+    opacity: state.opacity
+  };
+  state.savedThemes.unshift(theme);
+  localStorage.setItem('iosThemes', JSON.stringify(state.savedThemes));
+  renderSavedList();
+  showToast('Theme saved! ✓');
+}
+
+function renderSavedList() {
+  const list = document.getElementById('savedList');
+  if (state.savedThemes.length === 0) {
+    list.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:12px 0;">No saved themes yet.</div>';
+    return;
+  }
+  list.innerHTML = state.savedThemes.map(t => `
+    <div class="saved-item" onclick="loadSaved(${t.id})">
+      <div class="saved-swatch" style="background:linear-gradient(135deg,${t.wallA},${t.iconBg})"></div>
+      <div>
+        <div class="saved-name">${t.name}</div>
+        <div class="saved-date">${t.date} · ${t.accent}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadSaved(id) {
+  const t = state.savedThemes.find(x => x.id === id);
+  if (!t) return;
+  Object.assign(state, t);
+  document.getElementById('c-accent').value = t.accent;
+  document.getElementById('c-icon-bg').value = t.iconBg;
+  document.getElementById('c-text').value = t.text;
+  document.getElementById('s-round').value = t.roundness;
+  document.getElementById('s-blur').value = t.blur;
+  document.getElementById('s-opacity').value = t.opacity;
+  render();
+  switchView('design');
+  showToast('Theme loaded!');
+}
+
+// ── EXPORT ──
+function exportWallpaper() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1170; canvas.height = 2532;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0, state.wallA);
+  grad.addColorStop(1, state.wallB);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Glow spot
+  const radGrad = ctx.createRadialGradient(canvas.width*0.7, canvas.height*0.2, 0, canvas.width*0.7, canvas.height*0.2, canvas.width*0.5);
+  radGrad.addColorStop(0, state.wallC + Math.round(state.glow * 2).toString(16).padStart(2,'0'));
+  radGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = radGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const link = document.createElement('a');
+  link.download = 'ios-theme-wallpaper.png';
+  link.href = canvas.toDataURL();
+  link.click();
+  showToast('Wallpaper downloaded!');
+}
+
+function exportIconGuide() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200; canvas.height = 400;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(0, 0, 1200, 400);
+
+  const icons = ['📸','✉️','🌐','🗺️','🎵','⚙️','📅','🔔'];
+  const names = ['Camera','Mail','Safari','Maps','Music','Settings','Calendar','Notifs'];
+  const sz = 120;
+  const pad = 30;
+
+  icons.forEach((ico, i) => {
+    const x = pad + i * (sz + pad);
+    const y = 80;
+    const r = state.roundness * 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, sz, sz, r);
+    ctx.fillStyle = state.iconBg;
+    ctx.fill();
+    ctx.strokeStyle = state.accent + '44';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = '56px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ico, x + sz/2, y + sz/2 + 18);
+    ctx.font = '500 14px sans-serif';
+    ctx.fillStyle = state.text + '88';
+    ctx.fillText(names[i], x + sz/2, y + sz + 24);
+  });
+
+  const link = document.createElement('a');
+  link.download = 'ios-icon-sheet.png';
+  link.href = canvas.toDataURL();
+  link.click();
+  showToast('Icon sheet downloaded!');
+}
+
+function copyWidgetConfig() {
+  const cfg = `Widgetsmith Config:\nBackground: ${state.wallA}\nText: ${state.text}\nAccent: ${state.accent}\nBorder: ${state.iconBg}\nRadius: ${state.roundness}`;
+  navigator.clipboard.writeText(cfg).then(() => showToast('Config copied!'));
+}
+
+function copyCode(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText.replace('Copy','').replace('ℹ','').trim();
+  navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
+}
+
+// ── RANDOMIZE ──
+function randomize() {
+  const randHex = () => '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
+  const darkHex = () => {
+    const r = Math.floor(Math.random()*60);
+    const g = Math.floor(Math.random()*60);
+    const b = Math.floor(Math.random()*60);
+    return '#' + r.toString(16).padStart(2,'0') + g.toString(16).padStart(2,'0') + b.toString(16).padStart(2,'0');
+  };
+  state.accent = randHex();
+  state.iconBg = darkHex();
+  state.wallA = darkHex();
+  state.wallB = darkHex();
+  state.roundness = 10 + Math.floor(Math.random()*40);
+  state.blur = Math.floor(Math.random()*25);
+  state.glow = Math.floor(Math.random()*80);
+  document.getElementById('c-accent').value = state.accent;
+  document.getElementById('c-icon-bg').value = state.iconBg;
+  document.getElementById('s-round').value = state.roundness;
+  document.getElementById('s-blur').value = state.blur;
+  document.getElementById('s-glow').value = state.glow;
+  render();
+  showToast('Randomized! ⚡');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──
+renderSavedList();
+render();
+</script>
+</body>
+</html>
